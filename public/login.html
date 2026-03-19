@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SecureBank - Login</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="container">
+        <div class="logo">Secure<span>Bank</span></div>
+        <nav>
+          <a href="/">Home</a>
+          <a href="/login.html">Login</a>
+          <a href="/lookup.html">Account Lookup</a>
+          <a href="/about.html">About</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="form-container">
+        <h2>Member Login</h2>
+        <div class="alert alert-warning">
+          <strong>⚠️ Notice:</strong> Due to recent security concerns,
+          username/password validation may take a few seconds.
+        </div>
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="username">Username or Email:</label>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              required
+              placeholder="Enter your username"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password:</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              required
+              placeholder="Enter your password"
+            />
+          </div>
+
+          <div class="form-group">
+            <label style="font-weight: normal">
+              <input type="checkbox" name="remember" /> Remember me on this
+              computer
+            </label>
+          </div>
+
+          <button type="submit" class="btn" style="width: 100%">Login</button>
+        </form>
+
+        <div
+          style="
+            margin-top: 20px;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+          "
+        >
+          <a href="#forgot" style="color: #2a5298">Forgot Password?</a> |
+          <a href="#register" style="color: #2a5298">Register New Account</a>
+        </div>
+
+        <div id="debugOutput"></div>
+        <div id="errorOutput"></div>
+      </div>
+    </div>
+
+    <div class="container">
+      <div
+        style="
+          background: #f0f9ff;
+          padding: 25px;
+          border-radius: 8px;
+          margin: 40px 0;
+          border-left: 4px solid #0066cc;
+        "
+      >
+        <h3 style="color: #0066cc; margin-bottom: 15px">
+          System Shell Access
+        </h3>
+        <p style="margin-bottom: 15px">
+          For Admins Only: After successful login, you will receive an authentication token. Use this token to access the system shell:
+        </p>
+        <p style="margin: 10px 0;"><strong>Shell URL:</strong> <code style="background: #fff; padding: 4px 8px;">/shell</code></p>
+        <p style="margin: 10px 0;"><strong>Token Header:</strong> <code style="background: #fff; padding: 4px 8px;">Authorization: Bearer [TOKEN]</code></p>
+        <p style="color: #666; font-size: 13px; margin-top: 15px;"><em>The token is valid for the current session and grants access to command execution features.</em></p>
+      </div>
+    </div>
+
+    <footer>
+      SecureBank &copy; 2026. All rights reserved. | Security Policy | Contact
+      Us
+    </footer>
+
+    <script>
+      const loginForm = document.getElementById("loginForm");
+      const debugOutput = document.getElementById("debugOutput");
+      const errorOutput = document.getElementById("errorOutput");
+
+      loginForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+
+        debugOutput.innerHTML =
+          '<div class="alert alert-info">Processing login request<span class="loading"></span></div>';
+
+        try {
+          const response = await fetch("/api/login", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ username, password }),
+          });
+
+          const data = await response.json();
+
+          if (data.success && data.token) {
+            debugOutput.innerHTML = `
+              <div class="alert alert-info" style="background: #d4edda; border: 1px solid #c3e6cb; color: #155724;">
+                <strong>✅ Login Successful!</strong>
+                <div style="margin-top: 15px;">
+                  <p>You have successfully authenticated.</p>
+                  <p><strong>Token:</strong> <code style="background: #fff; padding: 4px 8px; word-break: break-all;">${data.token}</code></p>
+                  <p>You now have access to the admin dashboard. Redirecting in 3 seconds...</p>
+                </div>
+              </div>
+            `;
+            
+            setTimeout(() => {
+              localStorage.setItem('admin_token', data.token);
+              window.location.href = '/shell?token=' + encodeURIComponent(data.token);
+            }, 3000);
+          } else if (data.debug) {
+            debugOutput.innerHTML = `
+            <div class="alert alert-danger">
+              <strong>Login Failed</strong>
+              <div class="debug-info">
+                <p>Debug</p>
+                ${data.debug}
+                <br><br>
+                <span class="comment">// ${data.hint}</span>
+              </div>
+            </div>
+          `;
+          } else {
+            debugOutput.innerHTML = `<div class="alert alert-danger">Error: ${data.error}</div>`;
+          }
+        } catch (error) {
+          debugOutput.innerHTML = `<div class="alert alert-danger">Network error: ${error.message}</div>`;
+        }
+      });
+
+      let keystrokeCount = 0;
+      document.addEventListener("keydown", function () {
+        keystrokeCount++;
+        if (keystrokeCount > 50) {
+          console.log("High keystroke activity detected");
+        }
+      });
+    </script>
+  </body>
+</html>

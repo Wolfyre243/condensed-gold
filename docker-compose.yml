@@ -1,0 +1,19 @@
+services:
+  securebank:
+    build: .
+    container_name: securebank
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DELAY=2000
+    volumes:
+      - ./.honeypot-logs:/var/log/securebank-honeypot
+    networks:
+      - securebank-network
+    restart: unless-stopped
+
+networks:
+  securebank-network:
+    driver: bridge

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Shell - SecureBank</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .shell-container {
+      max-width: 900px;
+      margin: 40px auto;
+      background: #1a1a1a;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+
+    .shell-header {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: white;
+      padding: 20px;
+      font-family: 'Courier New', monospace;
+      border-bottom: 2px solid #36a5c4;
+    }
+
+    .shell-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .shell-user {
+      font-weight: bold;
+      color: #76ff03;
+    }
+
+    .shell-screen {
+      height: 400px;
+      background: #0d0d0d;
+      color: #00ff00;
+      font-family: 'Courier New', monospace;
+      padding: 15px;
+      overflow-y: auto;
+      border: 1px solid #333;
+      position: relative;
+    }
+
+    .shell-line {
+      margin: 5px 0;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .shell-prompt {
+      color: #00ff00;
+      font-weight: bold;
+    }
+
+    .shell-command {
+      color: #ffb300;
+      margin: 10px 0 5px 0;
+    }
+
+    .shell-output {
+      color: #00ff00;
+      line-height: 1.4;
+    }
+
+    .shell-input-area {
+      background: #1a1a1a;
+      padding: 15px;
+      border-top: 1px solid #333;
+      border-bottom: 1px solid #333;
+      display: flex;
+      gap: 10px;
+    }
+
+    .shell-prompt-text {
+      color: #00ff00;
+      font-weight: bold;
+      font-family: 'Courier New', monospace;
+    }
+
+    #commandInput {
+      flex: 1;
+      background: #0d0d0d;
+      color: #00ff00;
+      border: none;
+      border-bottom: 1px solid #00ff00;
+      padding: 8px;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+    }
+
+    #commandInput:focus {
+      outline: none;
+      box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+    }
+
+    .shell-button {
+      background: #36a5c4;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+
+    .shell-button:hover {
+      background: #2a8aa8;
+    }
+
+    .shell-footer {
+      background: #1a1a1a;
+      padding: 12px 15px;
+      border-top: 1px solid #333;
+      font-size: 12px;
+      color: #999;
+      font-family: 'Courier New', monospace;
+    }
+
+    .success {
+      color: #76ff03;
+    }
+
+    .warning {
+      color: #ffb300;
+    }
+
+    .error {
+      color: #ff5252;
+    }
+
+    .info {
+      color: #36a5c4;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell-container">
+    <div class="shell-header">
+      <div class="shell-info">
+        <span class="shell-user">SecureBank System Shell v2.3.1</span>
+        <span id="connectionStatus" class="success">● Connected</span>
+      </div>
+      <div style="font-size: 12px; color: #ccc;">
+        Host: securebank-prod-01 | User: www-data | Shell: bash
+      </div>
+    </div>
+
+    <div class="shell-screen" id="shellScreen">
+      <div class="shell-line">
+        <span class="info">$</span> <span class="info">Welcome to SecureBank System Shell</span>
+      </div>
+      <div class="shell-line">
+        <span class="info">$</span> <span class="info">Type 'help' for available commands</span>
+      </div>
+    </div>
+
+    <div class="shell-input-area">
+      <span class="shell-prompt-text">$</span>
+      <input 
+        type="text" 
+        id="commandInput" 
+        placeholder="Enter command..."
+        autocomplete="off"
+      >
+      <button class="shell-button" onclick="executeCommand()">Execute</button>
+    </div>
+
+    <div class="shell-footer">
+      Commands are executed on the target system. Results logged for security auditing.
+    </div>
+  </div>
+
+  <script>
+    const shellScreen = document.getElementById('shellScreen');
+    const commandInput = document.getElementById('commandInput');
+
+    // Get authorization token from localStorage or URL params
+    function getAuthToken() {
+      const params = new URLSearchParams(window.location.search);
+      let token = params.get('token') || localStorage.getItem('admin_token');
+      if (!token) {
+        shellScreen.innerHTML = '<div class="shell-line error">Error: Authentication token not found. Please log in first.</div>';
+        commandInput.disabled = true;
+      }
+      return token;
+    }
+
+    const authToken = getAuthToken();
+
+    // Focus on input when page loads
+    window.addEventListener('load', () => {
+      if (commandInput && !commandInput.disabled) {
+        commandInput.focus();
+      }
+    });
+
+    // Execute on Enter key
+    commandInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        executeCommand();
+      }
+    });
+
+    function executeCommand() {
+      const command = commandInput.value.trim();
+      if (!command) return;
+
+      // Display command
+      const commandLine = document.createElement('div');
+      commandLine.className = 'shell-line';
+      commandLine.innerHTML = `<span class="shell-prompt">$</span> <span class="shell-command">${escapeHtml(command)}</span>`;
+      shellScreen.appendChild(commandLine);
+
+      // Clear input
+      commandInput.value = '';
+
+      // Send to server with auth token
+      fetch('/api/system/execute', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${authToken}`,
+        },
+        body: JSON.stringify({ command: command })
+      })
+      .then(res => res.json())
+      .then(data => {
+        // Display output
+        const outputLine = document.createElement('div');
+        outputLine.className = 'shell-line shell-output';
+        
+        if (data.success) {
+          outputLine.textContent = data.output;
+          outputLine.className += ' success';
+        } else {
+          outputLine.textContent = `command not found: ${command}`;
+          outputLine.className += ' error';
+        }
+        
+        shellScreen.appendChild(outputLine);
+
+        // Add empty line
+        const emptyLine = document.createElement('div');
+        emptyLine.className = 'shell-line';
+        shellScreen.appendChild(emptyLine);
+
+        // Auto-scroll to bottom
+        shellScreen.scrollTop = shellScreen.scrollHeight;
+      })
+      .catch(err => {
+        const errorLine = document.createElement('div');
+        errorLine.className = 'shell-line error';
+        errorLine.textContent = `Connection error: ${err.message}`;
+        shellScreen.appendChild(errorLine);
+        shellScreen.scrollTop = shellScreen.scrollHeight;
+      });
+
+      commandInput.focus();
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Update connection status periodically
+    setInterval(() => {
+      fetch('/api/system/info', {
+        headers: {
+          'Authorization': `Bearer ${authToken}`,
+        }
+      })
+        .then(() => {
+          document.getElementById('connectionStatus').className = 'success';
+          document.getElementById('connectionStatus').textContent = '● Connected';
+        })
+        .catch(() => {
+          document.getElementById('connectionStatus').className = 'error';
+          document.getElementById('connectionStatus').textContent = '● Disconnected';
+        });
+    }, 5000);
+  </script>
+</body>
+</html>

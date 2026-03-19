@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SecureBank - About Us</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="logo">Secure<span>Bank</span></div>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/login.html">Login</a>
+        <a href="/lookup.html">Account Lookup</a>
+        <a href="/about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <div style="background: white; padding: 40px; border-radius: 8px; margin: 40px 0; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);">
+      <h1 style="color: #1e3c72; margin-bottom: 30px;">About SecureBank</h1>
+
+      <h2 style="color: #2a5298; margin-top: 30px; margin-bottom: 15px;">Our Mission</h2>
+      <p style="line-height: 1.8; margin-bottom: 20px;">
+        SecureBank is committed to providing revolutionary online banking solutions with enterprise-grade security. Founded in 2015, we've served over 500,000 customers with zero security breaches and 99.99% uptime.
+      </p>
+
+      <h2 style="color: #2a5298; margin-top: 30px; margin-bottom: 15px;">Technology Stack</h2>
+      <ul style="margin-left: 20px; line-height: 2;">
+        <li><strong>Backend:</strong> Node.js with Express.js Framework</li>
+        <li><strong>Database:</strong> MySQL 5.7 with InnoDB</li>
+        <li><strong>Server OS:</strong> Ubuntu 18.04 LTS</li>
+        <li><strong>Web Server:</strong> Nginx with reverse proxy</li>
+        <li><strong>Encryption:</strong> OpenSSL TLS 1.2</li>
+        <li><strong>Authentication:</strong> OAuth 2.0 + JWT Tokens</li>
+      </ul>
+
+      <h2 style="color: #2a5298; margin-top: 30px; margin-bottom: 15px;">Recent Updates</h2>
+      <div style="background: #f9f9f9; padding: 15px; border-left: 4px solid #2a5298; margin: 15px 0;">
+        <p><strong>v2.3.1 (Current) -</strong> Patched SQL injection vulnerability in login module. Improved query parameter validation.</p>
+      </div>
+      <div style="background: #f9f9f9; padding: 15px; border-left: 4px solid #2a5298; margin: 15px 0;">
+        <p><strong>v2.3.0 -</strong> Added multi-factor authentication. Enhanced debugging mode for administrators.</p>
+      </div>
+      <div style="background: #f9f9f9; padding: 15px; border-left: 4px solid #2a5298; margin: 15px 0;">
+        <p><strong>v2.2.5 -</strong> Fixed file upload vulnerability (CVE-2024-1234). Now sanitizes all user inputs.</p>
+      </div>
+
+      <p style="margin-top: 30px; color: #666; font-size: 14px;">
+        <strong>Technical Contact:</strong> admin@securebank.local | <strong>Support:</strong> 1-800-SECURE-BANK
+      </p>
+    </div>
+  </div>
+
+  <footer>
+    SecureBank &copy; 2024. All rights reserved. | Security Policy | Contact Us
+  </footer>
+
+  <script>
+    // Track page interactions
+    let interactionCount = 0;
+    document.addEventListener('click', function() {
+      interactionCount++;
+      if (interactionCount > 10) {
+        console.log('High interaction detected');
+      }
+    });
+
+    // Check for developer tools
+    let devToolsOpen = false;
+    const threshold = 160;
+    setInterval(function() {
+      if (window.outerWidth - window.innerWidth > threshold || 
+          window.outerHeight - window.innerHeight > threshold) {
+        if (!devToolsOpen) {
+          devToolsOpen = true;
+          console.log('Developer tools opened');
+        }
+      }
+    }, 500);
+  </script>
+</body>
+</html>

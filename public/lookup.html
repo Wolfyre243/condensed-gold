@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SecureBank - Account Lookup</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="logo">Secure<span>Bank</span></div>
+      <nav>
+        <a href="/">Home</a>
+        <a href="/login.html">Login</a>
+        <a href="/lookup.html">Account Lookup</a>
+        <a href="/about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="form-container">
+      <h2>Quick Account Lookup</h2>
+      <div class="alert alert-info">
+        <strong>ℹ️ Info:</strong> Enter an account ID to retrieve basic account information. This feature is available to all visitors.
+      </div>
+
+      <form id="lookupForm">
+        <div class="form-group">
+          <label for="account_id">Account ID:</label>
+          <input type="text" id="account_id" name="account_id" required placeholder="e.g. 1, 123, 243">
+          <small style="color: #666;">Enter a numeric account ID</small>
+        </div>
+
+        <button type="submit" class="btn" style="width: 100%;">Lookup Account</button>
+      </form>
+
+      <div id="resultOutput"></div>
+    </div>
+  </div>
+
+  <footer>
+    SecureBank &copy; 2024. All rights reserved. | Security Policy | Contact Us
+  </footer>
+
+  <script>
+    const lookupForm = document.getElementById('lookupForm');
+    const resultOutput = document.getElementById('resultOutput');
+
+    lookupForm.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const account_id = document.getElementById('account_id').value;
+
+      resultOutput.innerHTML = '<div class="alert alert-info">Querying database<span class="loading"></span></div>';
+
+      try {
+        const response = await fetch('/api/lookup', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ account_id })
+        });
+
+        const data = await response.json();
+
+        if (data.success && data.data) {
+          const account = data.data;
+          resultOutput.innerHTML = `
+            <div class="alert alert-info" style="background: #d1ecf1; border: 1px solid #bee5eb;">
+              <strong>Account Found!</strong>
+            </div>
+            <div style="background: #f9f9f9; padding: 20px; border-radius: 4px; margin-top: 15px;">
+              <p><strong>Account Holder:</strong> ${account.holder}</p>
+              <p><strong>Account ID:</strong> ${account.id}</p>
+              <p><strong>Balance:</strong> ${account.balance}</p>
+              <p><strong>Encrypted Password:</strong> ${account.password}</p>
+              <p><strong>Status:</strong> 
+                <span style="color: ${account.status === 'Active' ? 'green' : 'red'}; font-weight: bold;">
+                  ${account.status}
+                </span>
+              </p>
+            </div>
+          `;
+        } else {
+          resultOutput.innerHTML = `<div class="alert alert-danger">Lookup failed: ${data.error}</div>`;
+        }
+
+        console.log('Debug Data:', data.query)
+      } catch (error) {
+        resultOutput.innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+      }
+    });
+
+    function setAccountId(id) {
+      document.getElementById('account_id').value = id;
+      lookupForm.dispatchEvent(new Event('submit'));
+    }
+  </script>
+</body>
+</html>
